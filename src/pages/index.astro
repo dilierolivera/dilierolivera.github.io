@@ -19,9 +19,27 @@ const ruta = calcularRuta(trayectoria);
 const lineaDeTiempo = trayectoria.filter((h) => h.en_linea_de_tiempo);
 const destacadas = publicaciones.filter((p) => p.destacada);
 const perfiles = identificadores(perfil);
+
+// Datos estructurados (schema.org) para que los buscadores reconozcan a la persona.
+const persona = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: perfil.nombre,
+  alternateName: perfil.nombres_publicacion.filter((n) => n !== perfil.nombre),
+  description: perfil.titular,
+  jobTitle: cargo.titulo,
+  worksFor: { '@type': 'Organization', name: cargo.institucion },
+  url: Astro.site?.href,
+  sameAs: perfiles.map((id) => id.url),
+  knowsAbout: perfil.lineas.map((l) => l.titulo),
+  knowsLanguage: perfil.idiomas,
+};
+// "<" escapado: un texto con "</script>" no puede cerrar la etiqueta.
+const jsonLd = JSON.stringify(persona).replace(/</g, '\\u003c');
 ---
 
 <Base>
+  <script slot="head" type="application/ld+json" set:html={jsonLd} />
   <Hero perfil={perfil} cargo={cargo} paises={ruta.filter((p) => p.principal).map((p) => p.pais)} />
 
   <Lineas perfil={perfil} />

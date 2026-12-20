@@ -7,6 +7,13 @@ import { validar } from '../../scripts/validar.mjs';
 import { formatearPeriodo } from '../../src/lib/fechas.ts';
 import { esNombrePropio, esPrimerAutor } from '../../src/lib/filtros.ts';
 import { calcularRuta, identificadores, iniciales, periodoParada } from '../../src/lib/ruta.ts';
+import { rutasPublicas } from '../../src/lib/rutas.ts';
+
+test('el mapa del sitio lista las páginas públicas, sin 404 ni rutas dinámicas', () => {
+  const archivos = ['./index.astro', './cv.astro', './404.astro', './publicaciones.astro', './pub/[id].astro', './docs/index.astro'];
+  assert.deepEqual(rutasPublicas(archivos, '/'), ['/', '/cv/', '/docs/', '/publicaciones/']);
+  assert.deepEqual(rutasPublicas(['./index.astro', './cv.astro'], '/sitio/'), ['/sitio/', '/sitio/cv/']);
+});
 
 const firmas = ['Dilier Olivera Viciedo', 'Dilier Olivera-Viciedo', 'D. Olivera-Viciedo'];
 

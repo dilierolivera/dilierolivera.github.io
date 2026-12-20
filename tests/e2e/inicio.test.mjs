@@ -47,6 +47,26 @@ describe('Inicio', () => {
     await cerrar();
   });
 
+  test('ofrece favicon, datos estructurados, robots.txt y mapa del sitio', async () => {
+    const { pagina, cerrar } = await abrir();
+    const icono = await pagina.locator('link[rel="icon"]').getAttribute('href');
+    assert.equal((await fetch(new URL(icono, sitio.url))).status, 200);
+    const persona = JSON.parse(await pagina.locator('script[type="application/ld+json"]').textContent());
+    assert.equal(persona['@type'], 'Person');
+    assert.equal(persona.name, perfil.nombre);
+    assert.equal(persona.jobTitle, principal.titulo);
+    if (perfil.orcid) assert.ok(persona.sameAs.includes(perfil.orcid));
+    await cerrar();
+
+    const robots = await (await fetch(new URL('robots.txt', sitio.url))).text();
+    assert.match(robots, /^Sitemap: https?:\/\/\S+\/sitemap\.xml$/m);
+    const mapa = await (await fetch(new URL('sitemap.xml', sitio.url))).text();
+    for (const ruta of ['/', '/cv/', '/cv-completo/', '/publicaciones/']) {
+      assert.match(mapa, new RegExp(`<loc>https?://[^<]+${ruta.replace(/\//g, '\\/')}</loc>`), ruta);
+    }
+    assert.doesNotMatch(mapa, /404/);
+  });
+
   test('no publica entradas con visible: false', async () => {
     const { pagina, cerrar } = await abrir();
     const html = await pagina.content();
